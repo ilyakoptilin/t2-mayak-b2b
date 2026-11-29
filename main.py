@@ -1,30 +1,48 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List
+
 from rag_engine import generate_rag_response
 
-app = FastAPI(title="Маяк - B2B Ассистент", version="1.0.0")
+app = FastAPI(title="Маяк B2B API")
 
-# Схемы данных для валидации Pydantic
-class QueryRequest(BaseModel):
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+class AskRequest(BaseModel):
     query: str
 
-class QueryResponse(BaseModel):
+class AskResponse(BaseModel):
     answer: str
-    sources: List[str]
+    sources: List[str] = []
 
-@app.post("/api/ask", response_model=QueryResponse)
-def ask_question(request: QueryRequest):
-    if not request.query.strip():
-        raise HTTPException(status_code=422, detail="Пустой запрос")
-    
-    # Вызываем нашу функцию (Qwen 3 подставится по умолчанию)
-    result = generate_rag_response(request.query)
-    
-    if "Ошибка генерации" in result["answer"]:
-        raise HTTPException(status_code=500, detail=result["answer"])
+@app.get("/api/health")
+@app.get("/api/v1/health")
+async def health_check():
+    return {"status": "online"}
+
+@app.post("/api/v1/search", response_model=AskResponse)
+@app.post("/api/v1/ask", response_model=AskResponse)
+@app.post("/api/ask", response_model=AskResponse)
+async def ask_question(request: AskRequest):
+    try:
+        result = generate_rag_response(request.query)
         
-    return QueryResponse(
-        answer=result["answer"],
-        sources=result["sources"]
-    )
+        # Правильно распаковываем словарь от твоей нейросети!
+        if isinstance(result, dict):
+            answer_text = result.get("answer", str(result))
+            sources_list = result.get("sources", [])
+            return AskResponse(answer=str(answer_text), sources=sources_list)
+            
+        elif isinstance(result, tuple):
+            return AskResponse(answer=str(result[0]), sources=result[1] if len(result) > 1 else [])
+        else:
+            return AskResponse(answer=str(result), sources=[])
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

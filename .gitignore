@@ -31,3 +31,9 @@ htmlcov/
 
 # Системные файлы macOS
 .DS_Store
+
+node_modules/
+venv/
+__pycache__/
+.DS_Store
+chroma_db/
