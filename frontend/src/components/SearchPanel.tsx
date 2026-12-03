@@ -17,9 +17,16 @@ export default function SearchPanel({ onSearch, loading, initialArchive = false 
   const [query, setQuery] = useState('')
   const [includeArchive, setIncludeArchive] = useState(initialArchive)
 
+  function runSearch() {
+    const preparedQuery = query.trim()
+    if (!preparedQuery || loading) return
+    setQuery('')
+    onSearch(preparedQuery, includeArchive)
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (query.trim() && !loading) onSearch(query.trim(), includeArchive)
+    runSearch()
   }
 
   return (
@@ -35,7 +42,7 @@ export default function SearchPanel({ onSearch, loading, initialArchive = false 
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey) {
               event.preventDefault()
-              if (query.trim() && !loading) onSearch(query.trim(), includeArchive)
+              runSearch()
             }
           }}
           placeholder="Например: какие условия подключения корпоративной АТС?"

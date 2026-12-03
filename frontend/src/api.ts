@@ -1,4 +1,4 @@
-import type { DocumentsResponse, HealthResponse, SearchRequest, SearchResponse } from './types'
+import type { AuthSession, DocumentsResponse, HealthResponse, SearchRequest, SearchResponse } from './types'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
 
@@ -7,6 +7,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(`${API_BASE}${path}`, {
       ...init,
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         ...init?.headers,
@@ -23,6 +24,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       if (typeof body.detail === 'string') detail = body.detail
     } catch {
       // Оставляем универсальное сообщение, если сервер вернул не JSON.
+    }
+    if (response.status === 401 && !path.includes('/auth/login')) {
+      window.dispatchEvent(new Event('mayak:unauthorized'))
     }
     throw new Error(detail)
   }
@@ -43,4 +47,19 @@ export function searchRegulations(payload: SearchRequest) {
 
 export function getDocuments(includeArchive = true) {
   return request<DocumentsResponse>(`/api/v1/documents?include_archive=${includeArchive}`)
+}
+
+export function getAuthSession() {
+  return request<AuthSession>('/api/v1/auth/session')
+}
+
+export function loginEmployee(username: string, password: string) {
+  return request<AuthSession>('/api/v1/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ username, password }),
+  })
+}
+
+export function logoutEmployee() {
+  return request<AuthSession>('/api/v1/auth/logout', { method: 'POST' })
 }
