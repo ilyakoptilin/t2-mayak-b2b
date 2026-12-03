@@ -16,8 +16,12 @@
 
 ## Быстрый запуск
 
-Необходимы Python 3, Node.js, установленный Ollama и загруженная модель
+Необходимы Python 3.10+, Node.js 18+, установленный Ollama и загруженная модель
 `hf.co/Qwen/Qwen3-8B-GGUF:Q4_K_M`.
+
+```bash
+ollama pull hf.co/Qwen/Qwen3-8B-GGUF:Q4_K_M
+```
 
 1. Создайте окружение и установите backend:
 
@@ -25,6 +29,7 @@
    python3 -m venv venv
    source venv/bin/activate
    pip install -r requirements.txt
+   ./venv/bin/python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('intfloat/multilingual-e5-small')"
    ```
 
 2. Установите frontend:
@@ -106,7 +111,7 @@ export MAYAK_DOCUMENTS_PATH="/полный/путь/к/документам"
 - `GET /api/v1/documents` — каталог базы знаний;
 - `GET /api/v1/documents/open` — открытие локального источника;
 - `GET /api/v1/auth/session` — проверка сессии;
-- `POST /api/v1/auth/login` и `/logout` — вход и выход.
+- `POST /api/v1/auth/login` и `/api/v1/auth/logout` — вход и выход.
 
 Поиск, каталог, документы и диагностика возвращают `401` без подписанной
 HttpOnly-cookie сотрудника.
@@ -135,3 +140,10 @@ MAYAK_RESPONSE_CACHE_SIZE=128
 ./venv/bin/pytest -q
 cd frontend && npm run build
 ```
+
+## Документация
+
+- [INSTALL.md](INSTALL.md) — установка с нуля и устранение проблем;
+- [USER_GUIDE.md](USER_GUIDE.md) — работа сотрудника с интерфейсом;
+- [ADMIN_GUIDE.md](ADMIN_GUIDE.md) — конфигурация, безопасность и обслуживание;
+- [frontend/README.md](frontend/README.md) — устройство и запуск frontend.
