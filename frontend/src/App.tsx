@@ -126,7 +126,7 @@ export default function App() {
                   <div className="history-item-copy"><strong>{doc.title}</strong><span>{doc.author || 'Автор не указан'}{doc.date ? ` · ${doc.date}` : ''} · {doc.status === 'maintenance' ? 'Архив' : 'Действующий'}</span></div>
                   <button className="text-icon-button" onClick={() => { setPage('search'); setLastQuery(doc.title); }} title="Использовать название в поиске"><SearchIcon size={16}/></button>
                 </article>
-              ))}</div> : <div className="history-empty"><BookOpen size={24}/><strong>Документы не найдены</strong><span>Проверьте, что база заполнена командой python seed_data.py.</span></div>)}
+              ))}</div> : <div className="history-empty"><BookOpen size={24}/><strong>Документы не найдены</strong><span>Проверьте, что backend подключён к директории chroma_db.</span></div>)}
             </div>
           )}
 

@@ -29,9 +29,10 @@ Frontend откроется на http://localhost:5173.
 В соседней папке проекта запустите backend:
 
 ```bash
-python seed_data.py
 uvicorn main:app --reload --port 8000
 ```
+
+Backend использует готовую директорию `chroma_db/` в корне проекта. Не пересоздавайте рабочую базу при обычном запуске.
 
 `vite.config.ts` проксирует `/api/*` на `http://localhost:8000`, поэтому CORS для локальной разработки не требуется.
 
